@@ -1,65 +1,140 @@
-import Image from "next/image";
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { motion, AnimatePresence } from 'framer-motion';
+import VariantSelector from '@/components/VariantSelector';
+import { VariantId } from '@/lib/game/types';
 
 export default function Home() {
+  const router = useRouter();
+  const [selectedVariant, setSelectedVariant] = useState<VariantId | null>(null);
+  const [showModes, setShowModes] = useState(false);
+
+  const handleVariantSelect = (variant: VariantId) => {
+    setSelectedVariant(variant);
+    setShowModes(true);
+  };
+
+  const handleModeSelect = (mode: 'ai' | 'pvp') => {
+    if (selectedVariant) {
+      router.push(`/game/${selectedVariant}?mode=${mode}`);
+    }
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+      <div className="absolute inset-0 bg-[url('/grid.svg')] opacity-10" />
+
+      <div className="relative z-10 container mx-auto px-4 py-12">
+        <motion.div
+          initial={{ opacity: 0, y: -30 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center mb-12"
+        >
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 15 }}
+            className="text-7xl mb-4"
+          >
+            ♟️
+          </motion.div>
+          <h1 className="text-5xl sm:text-6xl font-black text-white mb-3 tracking-tight">
+            Шашки
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-500">
+              {' '}Мастер
+            </span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="text-lg text-gray-300 max-w-2xl mx-auto">
+            7 мировых вариантов шашек с ИИ и правилами для каждого.
+            Выберите вариант и начните игру!
           </p>
+        </motion.div>
+
+        <div className="max-w-5xl mx-auto">
+          {!showModes ? (
+            <>
+              <motion.h2
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.3 }}
+                className="text-2xl font-bold text-white mb-6 text-center"
+              >
+                Выберите вариант шашек
+              </motion.h2>
+              <VariantSelector onSelect={handleVariantSelect} />
+            </>
+          ) : (
+            <AnimatePresence mode="wait">
+              <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                className="max-w-md mx-auto"
+              >
+                <h2 className="text-2xl font-bold text-white mb-6 text-center">
+                  Режим игры
+                </h2>
+                <div className="space-y-4">
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => handleModeSelect('ai')}
+                    className="w-full p-6 bg-gradient-to-r from-purple-600 to-indigo-700 rounded-2xl text-white text-left shadow-xl hover:shadow-2xl transition-all"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="text-4xl">🤖</div>
+                      <div>
+                        <h3 className="text-xl font-bold">Против AI</h3>
+                        <p className="text-purple-200 text-sm">
+                          Alpha-Beta с глубиной 6-8. Сильный противник!
+                        </p>
+                      </div>
+                    </div>
+                  </motion.button>
+
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => handleModeSelect('pvp')}
+                    className="w-full p-6 bg-gradient-to-r from-emerald-600 to-teal-700 rounded-2xl text-white text-left shadow-xl hover:shadow-2xl transition-all"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="text-4xl">👥</div>
+                      <div>
+                        <h3 className="text-xl font-bold">Два игрока</h3>
+                        <p className="text-emerald-200 text-sm">
+                          Играйте с другом за одним экраном
+                        </p>
+                      </div>
+                    </div>
+                  </motion.button>
+
+                  <button
+                    onClick={() => {
+                      setShowModes(false);
+                      setSelectedVariant(null);
+                    }}
+                    className="w-full py-3 text-gray-400 hover:text-white transition-colors text-sm"
+                  >
+                    ← Назад к выбору варианта
+                  </button>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 1 }}
+          className="text-center mt-16 text-gray-500 text-sm"
+        >
+          Next.js + TypeScript • PostgreSQL + Drizzle • Hono • Framer Motion
+        </motion.div>
+      </div>
     </div>
   );
 }
